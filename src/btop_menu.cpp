@@ -391,6 +391,7 @@ namespace Menu {
 				"\"total\" = Total cpu usage. (Auto)",
 				"\"user\" = User mode cpu usage.",
 				"\"system\" = Kernel mode cpu usage.",
+				"\"temp\" = CPU temperature.",
 				"+ more depending on kernel.",
 		#ifdef GPU_SUPPORT
 				"",
@@ -414,6 +415,7 @@ namespace Menu {
 				"\"total\" = Total cpu usage.",
 				"\"user\" = User mode cpu usage.",
 				"\"system\" = Kernel mode cpu usage.",
+				"\"temp\" = CPU temperature.",
 				"+ more depending on kernel.",
 		#ifdef GPU_SUPPORT
 				"",
@@ -436,6 +438,13 @@ namespace Menu {
 					"",
 					"Shows only upper CPU graph and resizes it",
 					"to fit to box height.",
+					"",
+					"True or False."},
+			{"cpu_graph_legend",
+					"Show legend on split CPU graphs.",
+					"",
+					"Shows field names when upper and lower CPU",
+					"graphs display different stats.",
 					"",
 					"True or False."},
 		#ifdef GPU_SUPPORT
@@ -539,9 +548,14 @@ namespace Menu {
 				"",
 				"\"default\" for the general default symbol.",},
 			{"gpu_mirror_graph",
-				"Horizontally mirror the GPU graph.",
+				"GPU lower graph.",
 				"",
-				"True or False."},
+				"Sets what stat to show in lower half of",
+				"the GPU graph.",
+				"",
+				"\"none\" = Single graph mode (default).",
+				"\"totals\" = GPU utilization (mirrored).",
+				"\"temp\" = GPU temperature."},
 			{"custom_gpu_name0",
 				"Custom gpu0 model name in gpu stats box.",
 				"",
@@ -1215,6 +1229,7 @@ static int optionsMenu(const string& key) {
 		#ifdef GPU_SUPPORT
 			{"show_gpu_info", std::cref(Config::show_gpu_values)},
 			{"graph_symbol_gpu", std::cref(Config::valid_graph_symbols_def)},
+			{"gpu_mirror_graph", std::cref(Config::gpu_mirror_graph_values)},
 		#endif
 		};
 		auto tty_mode = Config::getB("tty_mode");

@@ -52,6 +52,7 @@ namespace Config {
 	const vector<string> temp_scales = { "celsius", "fahrenheit", "kelvin", "rankine" };
 #ifdef GPU_SUPPORT
 	const vector<string> show_gpu_values = { "Auto", "On", "Off" };
+	const vector<string> gpu_mirror_graph_values = { "none", "totals", "temp" };
 #endif
     const vector<string> base_10_bitrate_values = { "Auto", "True", "False" };
 	extern vector<string> current_boxes;

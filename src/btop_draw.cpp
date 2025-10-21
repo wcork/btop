@@ -582,7 +582,7 @@ namespace Cpu {
 
 		//* Redraw elements not needed to be updated every cycle
 		if (redraw) {
-			mid_line = (not single_graph and graph_up_field != graph_lo_field);
+			mid_line = (not single_graph and graph_up_field != graph_lo_field and Config::getB("cpu_graph_legend"));
 			graph_up_height = (single_graph ? height - 2 : ceil((double)(height - 2) / 2) - (mid_line and height % 2 != 0));
 			graph_low_height = height - 2 - graph_up_height - mid_line;
 			const int button_y = cpu_bottom ? y + height - 1 : y;
@@ -641,7 +641,12 @@ namespace Cpu {
 			#endif
 					graphs.resize(1);
 					graph_width = graph_default_width;
-					graphs[0] = Draw::Graph{ graph_width, graph_height, "cpu", safeVal(cpu.cpu_percent, graph_field), graph_symbol, invert, true };
+					if (graph_field == "temp") {
+						graphs[0] = Draw::Graph{ graph_width, graph_height, "temp", safeVal(cpu.cpu_percent, graph_field), graph_symbol, invert, false, cpu.temp_max, -23 };
+					}
+					else {
+						graphs[0] = Draw::Graph{ graph_width, graph_height, "cpu", safeVal(cpu.cpu_percent, graph_field), graph_symbol, invert, true };
+					}
 			#ifdef GPU_SUPPORT
 				}
 			#endif
@@ -691,8 +696,8 @@ namespace Cpu {
 
 			if (mid_line) {
 				out += Mv::to(y + graph_up_height + 1, x) + Fx::ub + Theme::c("cpu_box") + Symbols::div_left + Theme::c("div_line")
-					+ Symbols::h_line * (width - b_width - 2) + Symbols::div_right
-					+ Mv::to(y + graph_up_height + 1, x + ((width - b_width) / 2) - ((graph_up_field.size() + graph_lo_field.size()) / 2) - 4)
+					+ Symbols::h_line * (width - b_width - 2) + Symbols::div_right;
+				out += Mv::to(y + graph_up_height + 1, x + ((width - b_width) / 2) - ((graph_up_field.size() + graph_lo_field.size()) / 2) - 4)
 					+ Theme::c("main_fg") + graph_up_field + Mv::r(1) + "▲▼" + Mv::r(1) + graph_lo_field;
 			}
 
@@ -991,7 +996,8 @@ namespace Gpu {
 		auto& temp_scale = Config::getS("temp_scale");
 		auto& graph_symbol = (tty_mode ? "tty" : Config::getS("graph_symbol_gpu"));
 		auto& graph_bg = Symbols::graph_symbols.at((graph_symbol == "default" ? Config::getS("graph_symbol") + "_up" : graph_symbol + "_up")).at(6);
-        auto single_graph = !Config::getB("gpu_mirror_graph");
+        auto gpu_graph_lower = Config::getS("gpu_mirror_graph");
+        auto single_graph = (gpu_graph_lower == "none");
 		string out;
 		out.reserve(width * height);
 
@@ -1004,13 +1010,24 @@ namespace Gpu {
 			if (gpu.supported_functions.gpu_utilization) {
 				graph_upper = Draw::Graph{x + width - b_width - 3, graph_up_height, "cpu", safeVal(gpu.gpu_percent, "gpu-totals"s), graph_symbol, false, true}; // TODO cpu -> gpu
             	if (not single_graph) {
-                	graph_lower = Draw::Graph{
-                    	x + width - b_width - 3,
-                    	graph_low_height, "cpu",
-                    	safeVal(gpu.gpu_percent, "gpu-totals"s),
-                    	graph_symbol,
-                    	Config::getB("cpu_invert_lower"), true
-                	};
+                	if (gpu_graph_lower == "temp" and gpu.supported_functions.temp_info) {
+                		graph_lower = Draw::Graph{
+                    		x + width - b_width - 3,
+                    		graph_low_height, "temp",
+                    		gpu.temp,
+                    		graph_symbol,
+                    		Config::getB("cpu_invert_lower"), false, gpu.temp_max, -23
+                		};
+                	}
+                	else {
+                		graph_lower = Draw::Graph{
+                    		x + width - b_width - 3,
+                    		graph_low_height, "cpu",
+                    		safeVal(gpu.gpu_percent, "gpu-totals"s),
+                    		graph_symbol,
+                    		Config::getB("cpu_invert_lower"), true
+                		};
+                	}
             	}
 				gpu_meter = Draw::Meter{b_width - (show_temps ? 25 : 12), "cpu"};
 			}
@@ -1032,8 +1049,14 @@ namespace Gpu {
 		//? Gpu graph, meter & clock speed
 		if (gpu.supported_functions.gpu_utilization) {
 			out += Fx::ub + Mv::to(y + 1, x + 1) + graph_upper(safeVal(gpu.gpu_percent, "gpu-totals"s), (data_same or redraw[index]));
-			if (not single_graph)
-				out += Mv::to(y + graph_up_height + 1, x + 1) + graph_lower(safeVal(gpu.gpu_percent, "gpu-totals"s), (data_same or redraw[index]));
+			if (not single_graph) {
+				if (gpu_graph_lower == "temp" and gpu.supported_functions.temp_info) {
+					out += Mv::to(y + graph_up_height + 1, x + 1) + graph_lower(gpu.temp, (data_same or redraw[index]));
+				}
+				else {
+					out += Mv::to(y + graph_up_height + 1, x + 1) + graph_lower(safeVal(gpu.gpu_percent, "gpu-totals"s), (data_same or redraw[index]));
+				}
+			}
 
 			out += Mv::to(b_y + 1, b_x + 1) + Theme::c("main_fg") + Fx::b + "GPU " + gpu_meter(safeVal(gpu.gpu_percent, "gpu-totals"s).back())
 				+ Theme::g("cpu").at(clamp(safeVal(gpu.gpu_percent, "gpu-totals"s).back(), 0ll, 100ll)) + rjust(to_string(safeVal(gpu.gpu_percent, "gpu-totals"s).back()), 5) + Theme::c("main_fg") + '%';

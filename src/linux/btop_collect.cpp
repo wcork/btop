@@ -304,6 +304,9 @@ namespace Shared {
 		for (const auto& [sensor, ignored] : Cpu::found_sensors) {
 			Cpu::available_sensors.push_back(sensor);
 		}
+		if (Cpu::got_sensors and not v_contains(Cpu::available_fields, "temp")) {
+			Cpu::available_fields.push_back("temp");
+		}
 		Cpu::core_mapping = Cpu::get_core_mapping();
 
 		//? Init for namespace Gpu
@@ -1058,8 +1061,13 @@ namespace Cpu {
 			else throw std::runtime_error("Cpu::collect() : " + string{e.what()});
 		}
 
-		if (Config::getB("check_temp") and got_sensors)
+		if (Config::getB("check_temp") and got_sensors) {
 			update_sensors();
+			if (not cpu.temp.empty() and not cpu.temp.at(0).empty()) {
+				cpu.cpu_percent.at("temp").push_back(cpu.temp.at(0).back());
+				while (cmp_greater(cpu.cpu_percent.at("temp").size(), width * 2)) cpu.cpu_percent.at("temp").pop_front();
+			}
+		}
 
 		if (Config::getB("show_battery") and has_battery)
 			current_bat = get_battery();

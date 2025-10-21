@@ -177,6 +177,9 @@ namespace Shared {
 		}
 		Cpu::cpuName = Cpu::get_cpuName();
 		Cpu::got_sensors = Cpu::get_sensors();
+		if (Cpu::got_sensors and not v_contains(Cpu::available_fields, "temp")) {
+			Cpu::available_fields.push_back("temp");
+		}
 		Cpu::core_mapping = Cpu::get_core_mapping();
 
 		//? Init for namespace Mem

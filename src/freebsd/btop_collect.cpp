@@ -179,6 +179,9 @@ namespace Shared {
 		Cpu::cpuName = Cpu::get_cpuName();
 		Logger::debug("Init -> Cpu::get_sensors()");
 		Cpu::got_sensors = Cpu::get_sensors();
+		if (Cpu::got_sensors and not v_contains(Cpu::available_fields, "temp")) {
+			Cpu::available_fields.push_back("temp");
+		}
 		Logger::debug("Init -> Cpu::get_core_mapping()");
 		Cpu::core_mapping = Cpu::get_core_mapping();
 

@@ -128,6 +128,8 @@ namespace Config {
 
 		{"cpu_single_graph", 	"#* Set to True to completely disable the lower CPU graph."},
 
+		{"cpu_graph_legend", 	"#* Show legend when upper and lower CPU graphs show different stats."},
+
 		{"cpu_bottom",			"#* Show cpu box at bottom of screen instead of top."},
 
 		{"show_uptime", 		"#* Shows the system uptime in the CPU box."},
@@ -216,7 +218,8 @@ namespace Config {
 								"#* Measure PCIe throughput on NVIDIA cards, may impact performance on certain cards."},
 		{"rsmi_measure_pcie_speeds",
 								"#* Measure PCIe throughput on AMD cards, may impact performance on certain cards."},
-		{"gpu_mirror_graph",	"#* Horizontally mirror the GPU graph."},
+		{"gpu_mirror_graph",	"#* Graph type to show in lower half of GPU graph.\n"
+								"#* Possible values: \"none\", \"totals\", \"temp\"."},
 		{"custom_gpu_name0",	"#* Custom gpu0 model name, empty string to disable."},
 		{"custom_gpu_name1",	"#* Custom gpu1 model name, empty string to disable."},
 		{"custom_gpu_name2",	"#* Custom gpu2 model name, empty string to disable."},
@@ -260,7 +263,8 @@ namespace Config {
 		{"custom_gpu_name3", ""},
 		{"custom_gpu_name4", ""},
 		{"custom_gpu_name5", ""},
-		{"show_gpu_info", "Auto"}
+		{"show_gpu_info", "Auto"},
+		{"gpu_mirror_graph", "totals"}
 	#endif
 	};
 	std::unordered_map<std::string_view, string> stringsTmp;
@@ -281,6 +285,7 @@ namespace Config {
 		{"proc_filter_kernel", false},
 		{"cpu_invert_lower", true},
 		{"cpu_single_graph", false},
+		{"cpu_graph_legend", true},
 		{"cpu_bottom", false},
 		{"show_uptime", true},
 		{"show_cpu_watts", true},
@@ -315,8 +320,7 @@ namespace Config {
 		{"proc_aggregate", false},
 	#ifdef GPU_SUPPORT
 		{"nvml_measure_pcie_speeds", true},
-		{"rsmi_measure_pcie_speeds", true},
-		{"gpu_mirror_graph", true}
+		{"rsmi_measure_pcie_speeds", true}
 	#endif
 	};
 	std::unordered_map<std::string_view, bool> boolsTmp;
@@ -551,6 +555,9 @@ namespace Config {
 	#ifdef GPU_SUPPORT
 		else if (name == "show_gpu_info" and not v_contains(show_gpu_values, value))
 			validError = "Invalid value for show_gpu_info: " + value;
+
+		else if (name == "gpu_mirror_graph" and not v_contains(gpu_mirror_graph_values, value))
+			validError = "Invalid value for gpu_mirror_graph: " + value;
 	#endif
 
 		else if (name == "presets" and not presetsValid(value))

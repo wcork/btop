@@ -217,7 +217,8 @@ namespace Cpu {
 			{"softirq", {}},
 			{"steal", {}},
 			{"guest", {}},
-			{"guest_nice", {}}
+			{"guest_nice", {}},
+			{"temp", {}}
 		};
 		vector<deque<long long>> core_percent;
 		vector<deque<long long>> temp;
